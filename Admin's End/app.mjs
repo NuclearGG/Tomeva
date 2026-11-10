@@ -1131,21 +1131,6 @@ document.getElementById('approval-form').addEventListener('submit', async event 
   finally { button.disabled = false; button.textContent = 'Save update policy'; }
 });
 
-document.getElementById('student-message-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  if (!_isStaffVerified) { showToast('Sign in as verified staff to send a message.', 'error'); return; }
-  const email = document.getElementById('student-message-email').value.trim().toLowerCase();
-  const body = document.getElementById('student-message-body').value.trim();
-  if (!body || body.length > 2000) return;
-  const button = event.currentTarget.querySelector('button'); button.disabled = true;
-  try {
-    await addDoc(collection(db, 'libraries', LIBRARY_ID, 'student_messages'), { recipient_email: email, eventType: 'STUDENT_MESSAGE', body, timestamp: serverTimestamp() });
-    document.getElementById('student-message-body').value = '';
-    showToast('Message sent to the student inbox.', 'success');
-  } catch (error) { showToast('Could not send message: ' + error.message, 'error'); }
-  finally { button.disabled = false; }
-});
-
 /* ══════════════════════════════
    AUTHORIZED STUDENTS  (Firestore collection, staff-managed)
 ══════════════════════════════ */
