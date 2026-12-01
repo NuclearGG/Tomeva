@@ -1,8 +1,8 @@
-version: 1.0.10
+version: 1.0.11
 files:
-  - url: tomeva-control-center-1.0.10-win-x64.exe
-    sha512: xOG/3DDZt5KyALBUfKTtSF7+RRXF6bCJj1/r1n9bfgloBym6TPDbaQAJECLoYPqJWyO/zebuxqTxg2c3pOlWqg==
-    size: 105183146
-path: tomeva-control-center-1.0.10-win-x64.exe
-sha512: xOG/3DDZt5KyALBUfKTtSF7+RRXF6bCJj1/r1n9bfgloBym6TPDbaQAJECLoYPqJWyO/zebuxqTxg2c3pOlWqg==
-releaseDate: '2026-10-16T06:25:54.732Z'
+  - url: tomeva-control-center-1.0.11-win-x64.exe
+    sha512: fjy/XQnRMrwARPpSCmGD+WVU2szON8NNkeO32Ktnic0455ZuvC62d+eyWhpGCZ0p1jEIj2FKzblo6I3CAFKv7w==
+    size: 105183155
+path: tomeva-control-center-1.0.11-win-x64.exe
+sha512: fjy/XQnRMrwARPpSCmGD+WVU2szON8NNkeO32Ktnic0455ZuvC62d+eyWhpGCZ0p1jEIj2FKzblo6I3CAFKv7w==
+releaseDate: '2026-12-01T17:38:50.521Z'
