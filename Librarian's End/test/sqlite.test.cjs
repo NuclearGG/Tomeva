@@ -17,17 +17,24 @@ function fixture(t) {
 test('schema versions adopt unversioned profiles, back up upgrades, rebuild FTS, and reopen without rerunning', t => {
   const { dir, store } = fixture(t); store.initializeLegacy(null);
   createLibraryService(store).addBook({ access_no: 'UPGRADE', document: 'Astronomy upgrade' });
-  assert.equal(store.database.pragma('user_version', { simple: true }), 3);
+  assert.equal(store.database.pragma('user_version', { simple: true }), 4);
   store.database.exec('DROP TRIGGER books_fts_insert; DROP TRIGGER books_fts_update; DROP TRIGGER books_fts_delete; DROP TABLE books_fts; PRAGMA user_version = 0');
   store.close();
   const upgraded = new SqliteStore(dir); t.after(() => upgraded.close());
-  assert.equal(upgraded.schemaMigration.from, 0); assert.equal(upgraded.schemaMigration.to, 3);
+  assert.equal(upgraded.schemaMigration.from, 0); assert.equal(upgraded.schemaMigration.to, 4);
   assert.ok(fs.statSync(upgraded.schemaMigration.backupPath).size > 0);
   assert.equal(createLibraryService(upgraded).searchBooks('Astron')[0].access_no, 'UPGRADE');
   const Database = require('better-sqlite3'), backup = new Database(upgraded.schemaMigration.backupPath, { readonly: true });
   assert.equal(backup.pragma('user_version', { simple: true }), 0); assert.equal(backup.prepare('SELECT COUNT(*) AS n FROM books').get().n, 1); backup.close();
   upgraded.close(); const reopened = new SqliteStore(dir); t.after(() => reopened.close());
-  assert.deepEqual(reopened.schemaMigration, { from: 3, to: 3, backupPath: null });
+  assert.deepEqual(reopened.schemaMigration, { from: 4, to: 4, backupPath: null });
+});
+test('schema-4 profiles remain readable after installing the compatibility release', t => {
+  const { dir, store } = fixture(t); store.initializeLegacy(null);
+  store.database.pragma('user_version = 4'); store.close();
+  const reopened = new SqliteStore(dir); t.after(() => reopened.close());
+  assert.equal(reopened.database.pragma('user_version', { simple: true }), 4);
+  assert.deepEqual(reopened.schemaMigration, { from: 4, to: 4, backupPath: null });
 });
 test('failed schema migrations roll back DDL, data, FTS and user_version; future schemas refuse downgrade', t => {
   const { dir, store } = fixture(t); store.initializeLegacy(null);
@@ -36,7 +43,7 @@ test('failed schema migrations roll back DDL, data, FTS and user_version; future
   assert.throws(() => migrateSchema(store.database, dir, [...steps, { version: 4, up(db) {
     db.exec("CREATE TABLE failed_upgrade(value); INSERT INTO books(data) VALUES ('{\"access_no\":\"GHOST\",\"document\":\"Ghost astronomy\",\"status\":\"Available\"}')");
   } }, { version: 5, up() { throw new Error('Injected upgrade failure'); } }]), /rolled back/);
-  assert.equal(store.database.pragma('user_version', { simple: true }), 3);
+  assert.equal(store.database.pragma('user_version', { simple: true }), 4);
   assert.equal(store.database.prepare("SELECT name FROM sqlite_master WHERE name='failed_upgrade'").get(), undefined);
   assert.equal(createLibraryService(store).searchBooks('Ghost').length, 0);
   store.database.pragma('user_version = 999'); store.close();
@@ -46,6 +53,7 @@ test('failed schema migrations roll back DDL, data, FTS and user_version; future
 });
 test('a failed pre-upgrade backup prevents migration writes and version advancement', t => {
   const { dir, store } = fixture(t); store.initializeLegacy(null);
+  store.database.pragma('user_version = 3');
   const original = store.database.prepare.bind(store.database); let changed = false;
   store.database.prepare = sql => {
     if (sql.startsWith('VACUUM')) throw new Error('Injected backup disk failure');

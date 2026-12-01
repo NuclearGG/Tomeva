@@ -13,7 +13,7 @@ const INDEXED_FIELDS = {
   finePayments: ['payment_id', 'transaction_id'], settings: [],
 };
 const DEFAULT_SETTINGS = { fine_per_day: 2, loan_days: 14 };
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const clean = row => {
   if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Every database row must be an object.');
   const { $loki, meta, ...data } = row;
@@ -96,6 +96,30 @@ class SqliteStore {
       `);
     } } },
       { version: 3, up: database => database.exec('CREATE INDEX IF NOT EXISTS students_adm_page ON students(adm_no COLLATE NOCASE)') },
+      { version: 4, up: database => database.exec(`
+        DROP TRIGGER IF EXISTS books_fts_insert;
+        DROP TRIGGER IF EXISTS books_fts_delete;
+        DROP TRIGGER IF EXISTS books_fts_update;
+        CREATE TRIGGER books_fts_insert AFTER INSERT ON books BEGIN
+          INSERT INTO books_fts(rowid, code, title, details)
+          VALUES (new._id, json_extract(new.data,'$.access_no'), json_extract(new.data,'$.document'),
+                  coalesce(json_extract(new.data,'$.author'),'') || ' ' || coalesce(json_extract(new.data,'$.publisher'),'') || ' ' || coalesce(json_extract(new.data,'$.rack'),''));
+        END;
+        CREATE TRIGGER books_fts_delete AFTER DELETE ON books BEGIN
+          DELETE FROM books_fts WHERE rowid=old._id;
+        END;
+        CREATE TRIGGER books_fts_update AFTER UPDATE OF data ON books BEGIN
+          DELETE FROM books_fts WHERE rowid=old._id;
+          INSERT INTO books_fts(rowid, code, title, details)
+          VALUES (new._id, json_extract(new.data,'$.access_no'), json_extract(new.data,'$.document'),
+                  coalesce(json_extract(new.data,'$.author'),'') || ' ' || coalesce(json_extract(new.data,'$.publisher'),'') || ' ' || coalesce(json_extract(new.data,'$.rack'),''));
+        END;
+        DELETE FROM books_fts;
+        INSERT INTO books_fts(rowid,code,title,details)
+        SELECT _id,json_extract(data,'$.access_no'),json_extract(data,'$.document'),
+               coalesce(json_extract(data,'$.author'),'') || ' ' || coalesce(json_extract(data,'$.publisher'),'') || ' ' || coalesce(json_extract(data,'$.rack'),'')
+        FROM books;
+      `) },
     ]); } catch (error) { this.database.close(); throw error; }
     this.collections = Object.fromEntries(Object.keys(TABLES).map(name => [name, this.collection(name)]));
   }

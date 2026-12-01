@@ -176,4 +176,4 @@ Run relevant checks, rebuild affected packages, update checksums, and include so
 
 [Database integrity and migrations](documentation/DATABASE_INTEGRITY.md) · [Query-plan baselines](documentation/QUERY_PLAN_BASELINES.md).
 
-Version **1.0.10** includes circulation integrity, audited recovery, bounded data views and schema migrations. Read the [release notes](documentation/RELEASE_NOTES.md) before updating: clients, Student Portal and institution-generated rules require a coordinated rollout.
+Version **1.0.11** adds safe compatibility for schema-4 Librarian profiles. Read the [release notes](documentation/RELEASE_NOTES.md) before updating: clients, Student Portal and institution-generated rules require a coordinated rollout.

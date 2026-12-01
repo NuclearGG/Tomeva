@@ -1,3 +1,13 @@
+# Tomeva 1.0.11
+
+## Database compatibility hotfix
+
+This update opens existing schema-4 Librarian profiles safely. It also upgrades schema-3 profiles to schema 4, rebuilding the catalogue search index to include a book's optional rack location. This release does not change or delete library data.
+
+If Tomeva 1.0.10 displayed “Database schema 4 is newer than supported schema 3,” install Tomeva 1.0.11 over it. Windows retains the Tomeva profile when an app is uninstalled, so a fresh installation can still encounter a profile created by a newer build.
+
+---
+
 # Tomeva 1.0.10
 
 ## Downloads

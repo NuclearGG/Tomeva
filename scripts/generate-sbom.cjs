@@ -7,10 +7,13 @@ const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, enc
 const artifacts = [];
 const jobs = [['Control Center', 'control-center'], ["Admin's End", 'admin'], ["Librarian's End", 'librarian-and-web-sdk']];
 const version = require('../package.json').version;
+const releaseMode = process.argv.includes('--release');
+const modernOnly = process.argv.includes('--modern-only');
+if (modernOnly && !releaseMode) throw new Error('--modern-only requires --release.');
 for (const [folder, name] of [...jobs]) {
   const legacy = path.join('.legacy-build', folder), filename = path.join(root, legacy, 'package.json');
-  if (fs.existsSync(filename) && JSON.parse(fs.readFileSync(filename)).version === version && JSON.parse(fs.readFileSync(filename)).devDependencies.electron === '22.3.27') jobs.push([legacy, name + '-legacy']);
-  else if (process.argv.includes('--release')) throw new Error('Build the matching legacy applications before generating the release SBOM archive.');
+  if (!modernOnly && fs.existsSync(filename) && JSON.parse(fs.readFileSync(filename)).version === version && JSON.parse(fs.readFileSync(filename)).devDependencies.electron === '22.3.27') jobs.push([legacy, name + '-legacy']);
+  else if (releaseMode && !modernOnly) throw new Error('Build the matching legacy applications before generating the release SBOM archive, or use --modern-only when legacy distribution is suspended.');
 }
 for (const [folder, name] of jobs) {
   const result = execFileSync(process.execPath, [npm, 'sbom', '--package-lock-only', '--sbom-format', 'cyclonedx'], { cwd: path.join(root, folder), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, windowsHide: true });
@@ -23,7 +26,7 @@ for (const [folder, name] of jobs) {
 const sourceDirty = !!execFileSync('git', ['status', '--porcelain', '--', '.', ':!packages/**'], { cwd: root, encoding: 'utf8' }).trim();
 fs.writeFileSync(path.join(directory, 'provenance.json'), JSON.stringify({ generatedAt: new Date().toISOString(), sourceCommit, sourceDirty, includesDevelopmentDependencies: true, includesLegacyDependencies: jobs.length === 6, webSdkSource: "Librarian's End/package-lock.json", artifacts }, null, 2));
 console.log(JSON.stringify({ directory, sourceCommit, artifacts }, null, 2));
-if (process.argv.includes('--release')) {
+if (releaseMode) {
   if (sourceDirty) throw new Error('Commit or resolve source changes before producing a release SBOM archive. Preview SBOMs were retained.');
   const { ZipFile } = require('../Control Center/node_modules/yazl');
   const zip = new ZipFile();
