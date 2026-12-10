@@ -35,6 +35,8 @@ const appearanceAuth = new OAuthFlow({
     const base = value.webUrl || `https://${value.firebase.projectId}.web.app/`;
     return new URL('admin-sign-in/', base.endsWith('/') ? base : new URL('.', base)).href;
   },
+  getProjectId: () => configStore.read()?.firebase?.projectId || null,
+  diagnostics,
   openExternal: url => shell.openExternal(url),
   notify: result => send('appearance:oauth', result),
 });

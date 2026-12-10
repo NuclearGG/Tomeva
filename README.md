@@ -176,4 +176,4 @@ Run relevant checks, rebuild affected packages, update checksums, and include so
 
 [Database integrity and migrations](documentation/DATABASE_INTEGRITY.md) · [Query-plan baselines](documentation/QUERY_PLAN_BASELINES.md).
 
-Version **1.0.11** adds safe compatibility for schema-4 Librarian profiles. Read the [release notes](documentation/RELEASE_NOTES.md) before updating: clients, Student Portal and institution-generated rules require a coordinated rollout.
+Version **1.0.13** fixes migrated Firebase Hosting sign-in handoff and records Librarian activity-log entries in the workstation user's local time. Read the [release notes](documentation/RELEASE_NOTES.md) before updating: clients, Student Portal and institution-generated rules require a coordinated rollout.

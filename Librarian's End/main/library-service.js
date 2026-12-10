@@ -5,6 +5,7 @@ const { randomUUID } = require('node:crypto');
 const crypto = { randomUUID };
 const { encodeBackup, decodeBackup, BOOK_STATUSES } = require('./backup');
 const { localDate, lateDays: _lateCalendarDays, formatDate } = require('./calendar');
+const { formatLocalTimestamp } = require('./local-time');
 
 function createLibraryService(store, appendLog = () => {}, diagnostics = () => {}) {
   const { books: _books, students: _students, transactions: _txns, finePayments: _finePayments, settings: _settings } = store.collections;
@@ -40,7 +41,7 @@ function createLibraryService(store, appendLog = () => {}, diagnostics = () => {
    */
   function _logActivity(action, details) {
     try {
-      const ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
+      const ts = formatLocalTimestamp();
       _pendingLogs.push(`[${ts}] ${action.padEnd(10, ' ')}| ${details}`);
     } catch (e) {
       // Never let logging failures affect the actual transaction.

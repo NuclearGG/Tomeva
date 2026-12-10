@@ -1,3 +1,21 @@
+# Tomeva 1.0.13
+
+## Admin sign-in and Librarian logging
+
+Admin Google sign-in now accepts the two Firebase Hosting origins belonging to the configured project (`project.web.app` and `project.firebaseapp.com`) when a hosting migration redirects between them. The callback remains restricted to the loopback listener, exact host, HTTPS-configured project origin, form content type, cryptographically random one-use state, and bounded request size. Safe diagnostics identify a failed host, origin, or content-type check without recording credentials or state.
+
+Librarian activity TXT logs now show the workstation user's local date and time, followed by its UTC offset. Audit records remain stored as UTC internally.
+
+---
+
+# Tomeva 1.0.12
+
+## Librarian local-time logging
+
+Librarian activity TXT logs now show the workstation user's local date and time, followed by its UTC offset. Audit records remain stored as UTC internally so their ordering and integrity verification are unchanged.
+
+---
+
 # Tomeva 1.0.11
 
 ## Database compatibility hotfix

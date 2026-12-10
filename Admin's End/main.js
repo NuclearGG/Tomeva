@@ -18,6 +18,8 @@ const oauth = new OAuthFlow({
     const base = config.webUrl || `https://${config.firebase.projectId}.web.app/`;
     return new URL('admin-sign-in/', base.endsWith('/') ? base : new URL('.', base)).href;
   },
+  getProjectId: () => institution.read()?.firebase?.projectId || null,
+  diagnostics,
   openExternal: (url) => shell.openExternal(url),
   notify: (result) => {
     if (mainWindow && !mainWindow.isDestroyed()) {

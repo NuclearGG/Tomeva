@@ -18,11 +18,14 @@ function reply(res, status, message) {
 // the short-lived result of signInWithPopup, never a provider client secret.
 // No Google OAuth client ID/secret or legacy server.js is required by this flow.
 class OAuthFlow {
-  constructor({ openExternal, notify, getLoginUrl = () => null, port = PORT, timeoutMs = 5 * 60 * 1000 }) {
+  constructor({ openExternal, notify, getLoginUrl = () => null, getProjectId = () => null, diagnostics = () => {}, port = PORT, timeoutMs = 5 * 60 * 1000 }) {
     this.openExternal = openExternal;
     this.notify = notify;
     this.getLoginUrl = getLoginUrl;
+    this.getProjectId = getProjectId;
+    this.diagnostics = diagnostics;
     this.loginOrigin = null;
+    this.allowedOrigins = new Set();
     this.port = port;
     this.timeoutMs = timeoutMs;
     this.server = null;
@@ -36,7 +39,16 @@ class OAuthFlow {
     const loginUrl = this.getLoginUrl();
     if (!loginUrl) throw new Error('Import the institution setup before signing in.');
     if (new URL(loginUrl).protocol !== 'https:') throw new Error('Sign-in helper must use HTTPS.');
-    this.loginOrigin = new URL(loginUrl).origin;
+    const parsedLoginUrl = new URL(loginUrl);
+    this.loginOrigin = parsedLoginUrl.origin;
+    this.allowedOrigins = new Set([this.loginOrigin]);
+    const projectId = this.getProjectId();
+    if (typeof projectId === 'string' && /^[a-z0-9-]{4,80}$/.test(projectId)) {
+      const pairedHosts = new Set([`${projectId}.web.app`, `${projectId}.firebaseapp.com`]);
+      if (pairedHosts.has(parsedLoginUrl.hostname)) {
+        for (const host of pairedHosts) this.allowedOrigins.add(`https://${host}`);
+      }
+    }
     this.inProgress = true;
     this.state = crypto.randomBytes(32).toString('base64url');
     try {
@@ -70,8 +82,18 @@ class OAuthFlow {
       reply(res, 404, 'Start sign-in from the Tomeva Admin app.');
       return;
     }
-    if (req.headers.host !== `127.0.0.1:${port}` || req.headers.origin !== this.loginOrigin ||
-        req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+    const expectedHost = `127.0.0.1:${port}`;
+    const receivedHost = req.headers.host || '';
+    const receivedOrigin = req.headers.origin || '';
+    const contentType = req.headers['content-type']?.split(';')[0] || '';
+    const hostOk = receivedHost === expectedHost;
+    const originOk = this.allowedOrigins.has(receivedOrigin);
+    const contentTypeOk = contentType === 'application/x-www-form-urlencoded';
+    if (!hostOk || !originOk || !contentTypeOk) {
+      this.diagnostics('warn', 'oauth.callback.rejected', {
+        hostOk, originOk, contentTypeOk, flowActive: this.inProgress,
+        expectedHost, receivedHost, expectedOrigin: this.loginOrigin, receivedOrigin, contentType,
+      });
       reply(res, 403, 'Untrusted sign-in response.');
       return;
     }

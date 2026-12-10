@@ -19,6 +19,7 @@ async function startFlow(options = {}) {
     getLoginUrl: () => LOGIN_ORIGIN + '/admin-sign-in/',
     openExternal: async (url) => { opened = new URL(url); },
     notify: (value) => notifications.push(value),
+    getProjectId: () => 'demo-institution',
     ...options,
   });
   await flow.start();
@@ -47,6 +48,31 @@ test('opens HTTPS Firebase sign-in and delivers its credential only through IPC'
     assert.equal(flow.state, null);
     assert.equal(flow.inProgress, false);
   } finally { flow.stop(); }
+});
+
+test('accepts Firebase paired hosting origin after project migration and records safe rejection diagnostics', async () => {
+  const diagnostics = [];
+  const fixture = await startFlow({
+    getLoginUrl: () => 'https://demo-institution.firebaseapp.com/admin-sign-in/',
+    diagnostics: (...entry) => diagnostics.push(entry),
+  });
+  try {
+    assert.equal((await fixture.post({ state: fixture.state, credential: 'valid' }, 'https://demo-institution.web.app')).status, 200);
+    assert.deepEqual(diagnostics, []);
+  } finally { fixture.flow.stop(); }
+
+  const rejected = await startFlow({ diagnostics: (...entry) => diagnostics.push(entry) });
+  try {
+    assert.equal((await rejected.post({ state: rejected.state, credential: 'forged' }, 'https://evil.example')).status, 403);
+    const fields = diagnostics.at(-1)[2];
+    assert.deepEqual(fields, {
+      hostOk: true, originOk: false, contentTypeOk: true, flowActive: true,
+      expectedHost: `127.0.0.1:${rejected.flow.server.address().port}`,
+      receivedHost: `127.0.0.1:${rejected.flow.server.address().port}`,
+      expectedOrigin: LOGIN_ORIGIN, receivedOrigin: 'https://evil.example',
+      contentType: 'application/x-www-form-urlencoded',
+    });
+  } finally { rejected.flow.stop(); }
 });
 
 test('forged origins, missing state, and wrong state cannot consume a valid login', async () => {
