@@ -1,8 +1,8 @@
-version: 1.0.11
+version: 1.0.13
 files:
-  - url: tomeva-librarian-1.0.11-win-x64.exe
-    sha512: eZjCBpjIkPvgarLfruxxd4ft9j/LPygcI8opDGA2Dv6cwjtNCKM3N1Xp8WAaOEmO7g9MkJ+w2JmdqhRZzKvkdQ==
-    size: 129611937
-path: tomeva-librarian-1.0.11-win-x64.exe
-sha512: eZjCBpjIkPvgarLfruxxd4ft9j/LPygcI8opDGA2Dv6cwjtNCKM3N1Xp8WAaOEmO7g9MkJ+w2JmdqhRZzKvkdQ==
-releaseDate: '2026-12-01T17:40:46.761Z'
+  - url: tomeva-librarian-1.0.13-win-x64.exe
+    sha512: 40V1Lmu+T4IDUWWlu8Vo/sc9vCBpbJt83/N4+C4I1d6BQhqaUSsmWjyMv8rdNg44vmyHudROHpIocHF1w8oryg==
+    size: 129612796
+path: tomeva-librarian-1.0.13-win-x64.exe
+sha512: 40V1Lmu+T4IDUWWlu8Vo/sc9vCBpbJt83/N4+C4I1d6BQhqaUSsmWjyMv8rdNg44vmyHudROHpIocHF1w8oryg==
+releaseDate: '2026-12-10T12:46:29.429Z'
