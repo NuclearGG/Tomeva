@@ -79,13 +79,24 @@ test('forged origins, missing state, and wrong state cannot consume a valid logi
   const { flow, state, post, notifications } = await startFlow();
   try {
     assert.equal((await post({ state, credential: 'forged' }, 'https://evil.example')).status, 403);
-    assert.equal((await post({ state, credential: 'forged' }, 'null')).status, 403);
+    assert.equal((await post({ state: 'wrong', credential: 'forged' }, 'null')).status, 400);
     assert.equal((await post({ credential: 'forged' })).status, 400);
     assert.equal((await post({ state: 'wrong', credential: 'forged' })).status, 400);
     assert.equal((await post({ state })).status, 400);
     assert.deepEqual(notifications, []);
     assert.equal((await post({ state, credential: 'valid' })).status, 200);
     assert.equal(notifications.length, 1);
+  } finally { flow.stop(); }
+});
+
+test('opaque Origin null is accepted only with the current one-use state', async () => {
+  const { flow, state, post, notifications } = await startFlow();
+  try {
+    assert.equal((await post({ state: 'wrong', credential: 'forged' }, 'null')).status, 400);
+    assert.equal(notifications.length, 0);
+    assert.equal((await post({ state, credential: 'valid' }, 'null')).status, 200);
+    assert.equal(notifications.length, 1);
+    assert.equal(flow.state, null);
   } finally { flow.stop(); }
 });
 

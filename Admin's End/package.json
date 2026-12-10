@@ -1,6 +1,6 @@
 {
   "name": "tomeva-admin",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Tomeva Admin - Library Dashboard (Electron desktop app)",
   "main": "main.js",
   "author": "",

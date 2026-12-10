@@ -87,7 +87,8 @@ class OAuthFlow {
     const receivedOrigin = req.headers.origin || '';
     const contentType = req.headers['content-type']?.split(';')[0] || '';
     const hostOk = receivedHost === expectedHost;
-    const originOk = this.allowedOrigins.has(receivedOrigin);
+    const opaqueOrigin = receivedOrigin === 'null';
+    const originOk = this.allowedOrigins.has(receivedOrigin) || opaqueOrigin;
     const contentTypeOk = contentType === 'application/x-www-form-urlencoded';
     if (!hostOk || !originOk || !contentTypeOk) {
       this.diagnostics('warn', 'oauth.callback.rejected', {
@@ -115,6 +116,8 @@ class OAuthFlow {
       reply(res, 400, 'This sign-in has expired or does not match Tomeva. Start sign-in again from the app.');
       return;
     }
+    // An opaque-origin form is trusted only after matching the active, random,
+    // single-use state. A null Origin alone never authorizes a callback.
     const credential = result.get('credential');
     const accessToken = result.get('accessToken');
     if (!credential && !accessToken) {

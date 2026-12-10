@@ -1,7 +1,7 @@
 {
   "name": "tomeva",
   "productName": "Tomeva",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Offline-first library management system for school libraries",
   "main": "main.js",
   "scripts": {

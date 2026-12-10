@@ -1,8 +1,8 @@
-version: 1.0.13
+version: 1.0.14
 files:
-  - url: tomeva-admin-1.0.13-win-x64.exe
-    sha512: gN/YSRFk55riE4DuFVt0vR2yvKzZspVaQMoZDfrbFuND0kw/dP/Q7h0+TIUS2UBGRqpdxdf/lL0vW0AVYoA1OA==
-    size: 104872030
-path: tomeva-admin-1.0.13-win-x64.exe
-sha512: gN/YSRFk55riE4DuFVt0vR2yvKzZspVaQMoZDfrbFuND0kw/dP/Q7h0+TIUS2UBGRqpdxdf/lL0vW0AVYoA1OA==
-releaseDate: '2026-12-10T12:44:35.345Z'
+  - url: tomeva-admin-1.0.14-win-x64.exe
+    sha512: yYrTBUmon2Uw+odK6NLwjiX6VsrxOH5z/AYlRHYCV0S/0JYdfXlaZKD1I63b7/Rl8dS9u1cXyqXnAKP+w4QBVg==
+    size: 113954672
+path: tomeva-admin-1.0.14-win-x64.exe
+sha512: yYrTBUmon2Uw+odK6NLwjiX6VsrxOH5z/AYlRHYCV0S/0JYdfXlaZKD1I63b7/Rl8dS9u1cXyqXnAKP+w4QBVg==
+releaseDate: '2026-12-10T13:10:24.883Z'

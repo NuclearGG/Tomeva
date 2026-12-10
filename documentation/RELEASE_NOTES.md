@@ -1,3 +1,11 @@
+# Tomeva 1.0.14
+
+## Admin Google sign-in callback
+
+Admin now accepts Chrome's `Origin: null` on the loopback OAuth callback only when the POST contains the active cryptographically random, one-use sign-in state. Requests with a missing or incorrect state remain rejected, and the state is consumed before the credential is delivered to the app.
+
+---
+
 # Tomeva 1.0.13
 
 ## Admin sign-in and Librarian logging
